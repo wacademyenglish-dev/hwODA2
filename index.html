@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX: A2 Odyssey Assessment</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        epic: {
+                            black: '#0a0000',
+                            dark: '#1a0505',
+                            gold: '#b45309', /* Bronze */
+                            text: '#f8fafc',
+                            muted: '#9ca3af',
+                            red: '#dc2626', /* Crimson */
+                            green: '#10b981'
+                        }
+                    },
+                    fontFamily: {
+                        hero: ['Cinzel', 'serif'],
+                        tech: ['Orbitron', 'sans-serif'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background-image: radial-gradient(circle at center, rgba(220, 38, 38, 0.15) 0%, transparent 60%);
+        }
+
+        /* Mobile Container Simulation */
+        #mobile-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100dvh;
+            max-height: 850px;
+            background-color: #000000;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(220, 38, 38, 0.2);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        @media (min-width: 480px) {
+            #mobile-container {
+                height: 90vh;
+                border-radius: 1rem;
+                border: 2px solid #330A0A;
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Screen Transitions */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            background-color: #000000;
+            transform: translateX(100%);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 10;
+        }
+        .screen.active { transform: translateX(0); z-index: 20; }
+        .screen.previous { transform: translateX(-100%); z-index: 10; }
+
+        /* Option Buttons (Epic Style) */
+        .option-btn {
+            background-color: rgba(26, 5, 5, 0.8);
+            border: 1px solid #7f1d1d;
+            color: #f8fafc;
+            font-family: 'Cinzel', serif;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+            padding: 1.2rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .option-btn::before {
+            content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px;
+            background: #dc2626; opacity: 0; transition: opacity 0.2s;
+        }
+        .option-btn.selected {
+            border-color: #dc2626;
+            background-color: rgba(220, 38, 38, 0.15);
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.2);
+        }
+        .option-btn.selected::before { opacity: 1; }
+        
+        .option-btn.correct { border-color: #10b981; color: #34d399; background-color: rgba(16, 185, 129, 0.1); }
+        .option-btn.correct::before { background: #10b981; opacity: 1; }
+        
+        .option-btn.wrong { border-color: #ef4444; color: #f87171; background-color: rgba(239, 68, 68, 0.1); }
+        .option-btn.wrong::before { background: #ef4444; opacity: 1; }
+
+        /* Tech Button -> Epic Button */
+        .epic-btn {
+            background: transparent;
+            color: #dc2626;
+            border: 1px solid #dc2626;
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            box-shadow: inset 0 0 10px rgba(220, 38, 38, 0.2), 0 0 10px rgba(220, 38, 38, 0.2);
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.25rem;
+        }
+        .epic-btn:hover:not(:disabled) {
+            background: rgba(220, 38, 38, 0.2);
+            box-shadow: inset 0 0 20px rgba(220, 38, 38, 0.4), 0 0 20px rgba(220, 38, 38, 0.4);
+            color: white;
+        }
+        .epic-btn:disabled {
+            background: #110000;
+            color: #4b5563;
+            border-color: #374151;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Hero Animation */
+        .hero-emblem {
+            position: relative;
+            text-shadow: 0 0 20px rgba(220, 38, 38, 0.8);
+            animation: pulse-glow 3s infinite alternate;
+        }
+        @keyframes pulse-glow {
+            0% { filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.3)); transform: scale(1); }
+            100% { filter: drop-shadow(0 0 40px rgba(220, 38, 38, 1)); transform: scale(1.05); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- DEVICE CONTAINER -->
+    <div id="mobile-container">
+
+        <!-- STATUS BAR -->
+        <div class="h-8 bg-black/90 text-epic-gold flex justify-between items-center px-4 text-[10px] font-tech font-bold z-50 shrink-0 border-b border-epic-red/30 uppercase tracking-widest">
+            <span>A2 MASTERCLASS</span>
+            <div class="flex gap-3 items-center">
+                <span>TEST OF BLOOD</span>
+                <span class="animate-pulse">⚔️</span>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: LOGIN -->
+        <div id="screen-login" class="screen active flex items-center justify-center p-8 text-center">
+            <div class="z-10 w-full flex flex-col items-center">
+                <div class="text-7xl mb-8 hero-emblem">🔥</div>
+                
+                <h2 class="font-tech text-sm tracking-[0.3em] text-epic-gold mb-2 uppercase">Homework Check</h2>
+                <h1 class="font-hero text-4xl font-black tracking-widest mb-6 text-epic-red uppercase drop-shadow-[0_0_15px_rgba(220,38,38,0.8)]">THE ODYSSEY</h1>
+                <p class="font-base text-sm text-epic-muted mb-12 leading-relaxed bg-epic-dark/50 p-4 rounded border border-epic-red/20 italic font-semibold">
+                    "Prove your mastery of the Past Simple and the tragedy of war. Do not defy the gods."
+                </p>
+
+                <button onclick="startQuiz()" class="epic-btn text-xl">
+                    BEGIN THE TEST
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div id="screen-quiz" class="screen flex flex-col">
+            <!-- Header -->
+            <header class="bg-black/95 border-b border-epic-red/40 p-4 shrink-0 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-epic-red text-lg">⚡</span>
+                    <span class="font-hero font-bold text-white uppercase tracking-widest text-xs" id="q-category">Lexicon</span>
+                </div>
+                <span class="font-tech text-epic-gold font-bold text-xs bg-epic-red/10 px-2 py-1 border border-epic-red/30 rounded" id="q-counter">1/15</span>
+            </header>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-1 bg-white/5 shrink-0">
+                <div id="progress-bar" class="h-full bg-epic-red shadow-[0_0_10px_#dc2626] transition-all duration-500" style="width: 0%;"></div>
+            </div>
+
+            <!-- Scrollable Content Area -->
+            <div class="flex-1 overflow-y-auto no-scrollbar p-6 flex flex-col relative bg-gradient-to-b from-epic-black to-epic-dark">
+                
+                <!-- Question Text -->
+                <h2 id="q-text" class="text-xl font-bold text-white mb-8 leading-relaxed font-base border-l-4 border-epic-red pl-4 bg-epic-red/5 p-4 rounded-r">
+                    Question goes here?
+                </h2>
+
+                <!-- Options Grid -->
+                <div id="options-container" class="flex flex-col gap-4 mb-8">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Spacer -->
+                <div class="flex-1"></div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="hidden mb-6 p-4 font-base text-sm font-bold border border-current bg-black/60 rounded">
+                    Feedback goes here
+                </div>
+
+            </div>
+
+            <!-- Bottom Action Bar -->
+            <div class="p-4 bg-black/95 border-t border-epic-red/30 shrink-0">
+                <button id="btn-next" onclick="handleNext()" disabled class="epic-btn text-base">
+                    CONFIRM ANSWER
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS -->
+        <div id="screen-results" class="screen flex flex-col relative overflow-hidden">
+            <header class="bg-black/95 text-epic-muted p-4 shrink-0 text-center border-b border-epic-red/30">
+                <span class="font-tech font-bold uppercase tracking-widest text-[10px]">ASSESSMENT COMPLETE</span>
+            </header>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center z-10 bg-gradient-to-b from-epic-black to-epic-dark">
+                <div id="result-icon" class="text-7xl mb-6 drop-shadow-[0_0_30px_#dc2626]">👑</div>
+                <h1 id="result-title" class="text-3xl font-hero font-black text-white uppercase tracking-widest mb-2">Survivor of Troy</h1>
+                <p id="result-subtitle" class="text-sm font-tech font-bold text-epic-muted mb-8 uppercase tracking-widest">Score: <span id="final-score" class="text-epic-red">15</span> / 15</p>
+                
+                <div class="w-full bg-epic-red/10 p-6 border border-epic-red/30 mb-10 rounded">
+                    <p id="result-msg" class="font-base font-bold text-xs text-epic-text leading-relaxed uppercase tracking-widest">
+                        "You have conquered the storm. Your grammar is flawless."
+                    </p>
+                </div>
+
+                <button onclick="restartApp()" class="w-full epic-btn text-sm py-4">
+                    PLAY AGAIN
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. Questions Database (A2 The Odyssey) ---
+        const questions = [
+            {
+                category: "Lexicon",
+                question: "What is a 'Sword'?",
+                options: ["A weapon with a long metal blade.", "A shield made of wood.", "A large ship for war."],
+                correctIndex: 0,
+                explanation: "A sword is a sharp weapon used for fighting in wars like the Trojan War."
+            },
+            {
+                category: "Lexicon",
+                question: "What does it mean to 'Defy'?",
+                options: ["To follow the rules.", "To openly resist or refuse to obey.", "To pray to the gods."],
+                correctIndex: 1,
+                explanation: "When you defy someone, you refuse to obey them (e.g. Defy the gods)."
+            },
+            {
+                category: "Lexicon",
+                question: "What is 'Blood'?",
+                options: ["The blue water of the sea.", "The red liquid in your body.", "The metal used to make swords."],
+                correctIndex: 1,
+                explanation: "Blood is the red liquid inside humans and animals."
+            },
+            {
+                category: "Lexicon",
+                question: "What is a 'Prophecy'?",
+                options: ["A prediction of what will happen in the future.", "A large monster from the sea.", "A type of ancient armor."],
+                correctIndex: 0,
+                explanation: "A prophecy is a message about the future, often spoken by an Oracle."
+            },
+            {
+                category: "Past Simple: Irregular",
+                question: "Complete: The Greeks _____ the Trojans for 10 years.",
+                options: ["fight", "fighted", "fought"],
+                correctIndex: 2,
+                explanation: "The past of 'fight' is irregular: FOUGHT."
+            },
+            {
+                category: "Past Simple: Regular",
+                question: "Complete: Odysseus _____ to return home to his family.",
+                options: ["want", "wanted", "wants"],
+                correctIndex: 1,
+                explanation: "'Want' is regular. We add -ED: WANTED."
+            },
+            {
+                category: "Past Simple: Irregular",
+                question: "Complete: The gods _____ them exactly what to do.",
+                options: ["telled", "told", "tolds"],
+                correctIndex: 1,
+                explanation: "The past of 'tell' is irregular: TOLD."
+            },
+            {
+                category: "Past Simple: Irregular",
+                question: "Complete: They _____ to Troy to rescue the queen.",
+                options: ["went", "goed", "go"],
+                correctIndex: 0,
+                explanation: "The past of 'go' is irregular: WENT."
+            },
+            {
+                category: "Past Simple: Negative",
+                question: "Complete: He _____ his father because he was too young.",
+                options: ["didn't knew", "didn't know", "not knew"],
+                correctIndex: 1,
+                explanation: "In the negative, we use DIDN'T + Present Verb (know)."
+            },
+            {
+                category: "Past Simple: Negative",
+                question: "Complete: Many heroes _____ the brutal war.",
+                options: ["didn't survive", "didn't survived", "not survived"],
+                correctIndex: 0,
+                explanation: "In the negative, we use DIDN'T + Present Verb (survive)."
+            },
+            {
+                category: "Past Simple: Questions",
+                question: "Change to question: 'He survived the storm.'",
+                options: ["Did he survived the storm?", "He did survive the storm?", "Did he survive the storm?"],
+                correctIndex: 2,
+                explanation: "To ask a question, we use DID + Subject + Present Verb (survive)."
+            },
+            {
+                category: "Past Simple: Questions",
+                question: "Complete: _____ the wooden horse?",
+                options: ["Did you see", "Did you saw", "Saw you"],
+                correctIndex: 0,
+                explanation: "To ask a question, we use DID + Subject + Present Verb (see)."
+            },
+            {
+                category: "Grammar Mix",
+                question: "Which sentence is grammatically CORRECT?",
+                options: ["He didn't wanted to die.", "He didn't want to die.", "He didn't wants to die."],
+                correctIndex: 1,
+                explanation: "After DIDN'T, the verb always returns to the present form (want)."
+            },
+            {
+                category: "Context",
+                question: "Why did the Greeks go to Troy?",
+                options: ["To find a new home.", "To fight a 10-year war.", "To visit the gods."],
+                correctIndex: 1,
+                explanation: "The Greeks traveled to Troy to fight a brutal 10-year war."
+            },
+            {
+                category: "Context",
+                question: "What was the consequence of Odysseus defying the gods?",
+                options: ["He became a god.", "The sea and the storms turned against him.", "He died immediately."],
+                correctIndex: 1,
+                explanation: "Because he defied the gods, Poseidon used the sea to punish him."
+            }
+        ];
+
+        // --- 2. App State & Logic ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+        let selectedIdx = null;
+
+        function startQuiz() {
+            currentQuestionIndex = 0; score = 0;
+            switchScreen('screen-login', 'screen-quiz');
+            loadQuestion();
+        }
+
+        function switchScreen(oldId, newId) {
+            const oldScreen = document.getElementById(oldId);
+            const newScreen = document.getElementById(newId);
+            if(oldScreen) oldScreen.classList.replace('active', 'previous');
+            if(newScreen) {
+                newScreen.classList.remove('previous');
+                newScreen.classList.add('active');
+            }
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            selectedIdx = null;
+            const q = questions[currentQuestionIndex];
+            
+            const counter = document.getElementById('q-counter');
+            const category = document.getElementById('q-category');
+            const qText = document.getElementById('q-text');
+            const progressBar = document.getElementById('progress-bar');
+            
+            if(counter) counter.innerText = `${currentQuestionIndex + 1}/15`;
+            if(category) category.innerText = q.category;
+            if(qText) qText.innerText = q.question;
+            if(progressBar) progressBar.style.width = `${(currentQuestionIndex / 15) * 100}%`;
+            
+            const container = document.getElementById('options-container');
+            if(container) {
+                container.innerHTML = '';
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => selectOption(idx, btn);
+                    container.appendChild(btn);
+                });
+            }
+
+            const nextBtn = document.getElementById('btn-next');
+            if(nextBtn) {
+                nextBtn.disabled = true;
+                nextBtn.innerText = "CONFIRM ANSWER";
+            }
+            const fb = document.getElementById('feedback-area');
+            if(fb) fb.classList.add('hidden');
+        }
+
+        function selectOption(idx, btn) {
+            if(hasAnswered) return;
+            selectedIdx = idx;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            const nextBtn = document.getElementById('btn-next');
+            if(nextBtn) nextBtn.disabled = false;
+        }
+
+        function handleNext() {
+            if(!hasAnswered) {
+                checkAnswer();
+            } else {
+                currentQuestionIndex++;
+                if(currentQuestionIndex < 15) loadQuestion();
+                else finishQuiz();
+            }
+        }
+
+        function checkAnswer() {
+            hasAnswered = true;
+            const q = questions[currentQuestionIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            const fb = document.getElementById('feedback-area');
+            const nextBtn = document.getElementById('btn-next');
+
+            if(selectedIdx === q.correctIndex) {
+                score++;
+                if(btns[selectedIdx]) btns[selectedIdx].classList.add('correct');
+                if(fb) {
+                    fb.classList.remove('hidden');
+                    fb.className = "mb-6 p-4 font-base text-sm border border-epic-green text-epic-green bg-epic-green/10 rounded font-semibold";
+                    fb.innerText = "✓ CORRECT: " + q.explanation;
+                }
+            } else {
+                if(btns[selectedIdx]) btns[selectedIdx].classList.add('wrong');
+                if(btns[q.correctIndex]) btns[q.correctIndex].classList.add('correct');
+                if(fb) {
+                    fb.classList.remove('hidden');
+                    fb.className = "mb-6 p-4 font-base text-sm border border-epic-red text-epic-red bg-epic-red/10 rounded font-semibold";
+                    fb.innerText = "✗ INCORRECT: " + q.explanation;
+                }
+            }
+            if(nextBtn) nextBtn.innerText = currentQuestionIndex === 14 ? "SEE RESULTS" : "NEXT QUESTION";
+        }
+
+        function finishQuiz() {
+            switchScreen('screen-quiz', 'screen-results');
+            const scoreEl = document.getElementById('final-score');
+            const titleEl = document.getElementById('result-title');
+            const iconEl = document.getElementById('result-icon');
+            const msgEl = document.getElementById('result-msg');
+            
+            if(scoreEl) scoreEl.innerText = score;
+            if(titleEl) {
+                if(score >= 13) {
+                    titleEl.innerText = "Epic Hero";
+                    iconEl.innerText = "👑";
+                    iconEl.className = "text-7xl mb-6 drop-shadow-[0_0_30px_#dc2626]";
+                    msgEl.innerText = "\"You have conquered the storm. Your grammar is flawless.\"";
+                }
+                else if(score >= 8) {
+                    titleEl.innerText = "Brave Soldier";
+                    iconEl.innerText = "⚔️";
+                    iconEl.className = "text-7xl mb-6 drop-shadow-[0_0_20px_#d97706]";
+                    msgEl.innerText = "\"You survived, but the gods demand more practice. Review the Past Simple.\"";
+                }
+                else {
+                    titleEl.innerText = "Lost at Sea";
+                    iconEl.innerText = "🌊";
+                    iconEl.className = "text-7xl mb-6 drop-shadow-[0_0_20px_#9ca3af]";
+                    msgEl.innerText = "\"Poseidon has defeated you. You must try again.\"";
+                }
+            }
+        }
+
+        function restartApp() { switchScreen('screen-results', 'screen-login'); }
+
+    </script>
+</body>
+</html>
